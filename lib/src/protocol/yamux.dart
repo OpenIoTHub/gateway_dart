@@ -308,6 +308,10 @@ class YamuxSession {
     return YamuxSession._(YamuxStreamTransport(stream), isServer: isServer);
   }
 
+  factory YamuxSession.fromTransport(YamuxTransport transport, {required bool isServer}) {
+    return YamuxSession._(transport, isServer: isServer);
+  }
+
   bool get isClosed => _closed;
 
   void _onData(Uint8List data) {
@@ -554,22 +558,25 @@ class RawSocketStream {
   /// to create a YamuxSession. After calling this, the RawSocketStream
   /// must not be used anymore.
   YamuxSession toYamuxSession({required bool isServer}) {
-    _subscription.cancel();
+    _subscription.pause();
     final remaining = List<int>.from(_readBuffer);
     _readBuffer.clear();
     _closed = true;
-    final transport = BufferedSocketTransport(_socket, remaining);
+    final transport = BufferedSocketTransport(_socket, remaining, _subscription);
     return YamuxSession._(transport, isServer: isServer);
   }
 }
 
-/// Transport that feeds initial buffered data, then listens to socket.
-/// Used when transitioning from raw message reading to yamux on the same socket.
+/// Transport that feeds initial buffered data, then resumes the existing
+/// subscription. Used when transitioning from raw message reading to yamux
+/// on the same socket. Reuses the paused StreamSubscription to avoid
+/// re-listening on a single-subscription Socket stream.
 class BufferedSocketTransport implements YamuxTransport {
   final Socket _socket;
   final List<int> _initialBuffer;
+  final StreamSubscription _existingSubscription;
 
-  BufferedSocketTransport(this._socket, this._initialBuffer);
+  BufferedSocketTransport(this._socket, this._initialBuffer, this._existingSubscription);
 
   @override
   StreamSubscription listen(
@@ -578,21 +585,20 @@ class BufferedSocketTransport implements YamuxTransport {
     void Function(Object error)? onError,
     bool cancelOnError = false,
   }) {
-    final sub = _socket.listen(
-      onData,
-      onDone: onDone,
-      onError: onError,
-      cancelOnError: cancelOnError,
-    );
+    _existingSubscription.onData((data) => onData(data as Uint8List));
+    _existingSubscription.onDone(onDone);
+    _existingSubscription.onError(onError);
+
     if (_initialBuffer.isNotEmpty) {
-      sub.pause();
       scheduleMicrotask(() {
         onData(Uint8List.fromList(_initialBuffer));
         _initialBuffer.clear();
-        sub.resume();
+        _existingSubscription.resume();
       });
+    } else {
+      _existingSubscription.resume();
     }
-    return sub;
+    return _existingSubscription;
   }
 
   @override

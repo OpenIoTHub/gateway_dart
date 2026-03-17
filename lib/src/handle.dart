@@ -7,14 +7,16 @@ import 'service_handlers.dart' as svc;
 import 'login.dart' as login;
 import 'gateway_manager.dart';
 import 'config.dart' as config;
+import 'p2p.dart' as p2p;
 
 /// Handle a single stream: read message type and dispatch.
 /// Accepts YamuxStream or RawSocketStream (for work connections).
 Future<void> handleStream(dynamic stream, String tokenStr) async {
   try {
+    TokenClaims? tokenModel;
     if (tokenStr.isNotEmpty) {
       try {
-        decodeUnverifiedToken(tokenStr);
+        tokenModel = decodeUnverifiedToken(tokenStr);
       } catch (e) {
         print('解析token失败: $e');
       }
@@ -81,11 +83,27 @@ Future<void> handleStream(dynamic stream, String tokenStr) async {
           CheckStatusResponse(code: code, message: message).toMap());
       await stream.close();
     } else if (rawMsg is ReqNewP2PCtrlAsServer) {
-      print('P2P as server: Dart 版暂不支持 P2P/KCP');
-      await stream.close();
+      print('P2P as server: peer ${rawMsg.externalIp}:${rawMsg.externalPort}');
+      if (tokenModel == null) {
+        print('tokenModel为空，无法创建P2P会话');
+        await stream.close();
+        return;
+      }
+      unawaited(p2p.handleP2PAsServer(stream, rawMsg, tokenModel, tokenStr).catchError((e) {
+        print('P2P server session failed: $e');
+      }));
+      return;
     } else if (rawMsg is ReqNewP2PCtrlAsClient) {
-      print('P2P as client: Dart 版暂不支持 P2P/KCP');
-      await stream.close();
+      print('P2P as client: peer ${rawMsg.externalIp}:${rawMsg.externalPort}');
+      if (tokenModel == null) {
+        print('tokenModel为空，无法创建P2P会话');
+        await stream.close();
+        return;
+      }
+      unawaited(p2p.handleP2PAsClient(stream, rawMsg, tokenModel, tokenStr).catchError((e) {
+        print('P2P client session failed: $e');
+      }));
+      return;
     } else if (rawMsg is DeleteGatewayJwt) {
       print('收到删除网关JWT请求');
       _deleteGatewayJwt(tokenStr);

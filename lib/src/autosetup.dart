@@ -96,7 +96,10 @@ Future<void> _autoLoginViaGrpc() async {
 Future<void> _autoLoginViaHttp() async {
   final client = HttpClient();
   try {
-    final request = await client.getUrl(Uri.parse(_iotManagerHttpUrl));
+    final request = await client.postUrl(Uri.parse(_iotManagerHttpUrl));
+    request.headers.set('Content-Type', 'application/json');
+    request.headers.set('Accept', 'application/json');
+    request.write('{}');
     final response = await request.close();
     final body = await response.transform(utf8.decoder).join();
     final result = json.decode(body) as Map<String, dynamic>;

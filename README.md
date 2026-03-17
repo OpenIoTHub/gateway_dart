@@ -46,7 +46,7 @@ gateway_dart 是一个 NAT 穿透网关，在局域网内持续运行，通过 J
 | SSH 终端 | ⚠️ | 纯 Dart 无 PTY 支持，降级为 TCP 转发 |
 | 串口连接 | ❌ | 纯 Dart 不支持，需 FFI |
 | TAP/TUN 虚拟网卡 | ❌ | 纯 Dart 不支持，需 FFI |
-| P2P/KCP 打洞 | ❌ | 需要 KCP 原生库 |
+| P2P/KCP 打洞 | ✅ | 纯 Dart KCP + FEC 头兼容，无 RS 纠删 |
 | Docker 容器发现 | ❌ | 需要 Docker API 客户端 |
 
 ## 安装

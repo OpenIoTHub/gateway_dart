@@ -317,15 +317,61 @@ class DeleteGatewayJwt {
 }
 
 class ReqNewP2PCtrlAsServer {
-  ReqNewP2PCtrlAsServer();
-  factory ReqNewP2PCtrlAsServer.fromMap(Map<String, dynamic> _) =>
-      ReqNewP2PCtrlAsServer();
+  final String intranetIp;
+  final int intranetPort;
+  final String externalIp;
+  final int externalPort;
+  ReqNewP2PCtrlAsServer({
+    this.intranetIp = '',
+    this.intranetPort = 0,
+    this.externalIp = '',
+    this.externalPort = 0,
+  });
+  factory ReqNewP2PCtrlAsServer.fromMap(Map<String, dynamic> m) =>
+      ReqNewP2PCtrlAsServer(
+        intranetIp: m['IntranetIp'] ?? '',
+        intranetPort: m['IntranetPort'] ?? 0,
+        externalIp: m['ExternalIp'] ?? '',
+        externalPort: m['ExternalPort'] ?? 0,
+      );
 }
 
 class ReqNewP2PCtrlAsClient {
-  ReqNewP2PCtrlAsClient();
-  factory ReqNewP2PCtrlAsClient.fromMap(Map<String, dynamic> _) =>
-      ReqNewP2PCtrlAsClient();
+  final String intranetIp;
+  final int intranetPort;
+  final String externalIp;
+  final int externalPort;
+  ReqNewP2PCtrlAsClient({
+    this.intranetIp = '',
+    this.intranetPort = 0,
+    this.externalIp = '',
+    this.externalPort = 0,
+  });
+  factory ReqNewP2PCtrlAsClient.fromMap(Map<String, dynamic> m) =>
+      ReqNewP2PCtrlAsClient(
+        intranetIp: m['IntranetIp'] ?? '',
+        intranetPort: m['IntranetPort'] ?? 0,
+        externalIp: m['ExternalIp'] ?? '',
+        externalPort: m['ExternalPort'] ?? 0,
+      );
+}
+
+class UDPAddr {
+  final String ip;
+  final int port;
+  final String zone;
+  UDPAddr({this.ip = '', this.port = 0, this.zone = ''});
+  factory UDPAddr.fromMap(Map<String, dynamic> m) => UDPAddr(
+        ip: m['IP']?.toString() ?? '',
+        port: m['Port'] ?? 0,
+        zone: m['Zone']?.toString() ?? '',
+      );
+  Map<String, dynamic> toMap() => {'IP': ip, 'Port': port, 'Zone': zone};
+}
+
+class OK {
+  OK();
+  factory OK.fromMap(Map<String, dynamic> _) => OK();
 }
 
 class GatewayLogin {
@@ -485,6 +531,10 @@ Object? parseMessage(String typeStr, Map<String, dynamic> data) {
       return ReqNewP2PCtrlAsServer.fromMap(data);
     case 'ReqNewP2PCtrlAsClient':
       return ReqNewP2PCtrlAsClient.fromMap(data);
+    case 'OK':
+      return OK.fromMap(data);
+    case 'UDPAddr':
+      return UDPAddr.fromMap(data);
     default:
       return null;
   }

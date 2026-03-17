@@ -27,10 +27,10 @@
 
 ### 4. P2P/KCP 打洞
 
-- **Go 版**: 通过 `github.com/OpenIoTHub/utils/v2/net/p2p/gateway` 实现 KCP 打洞
-- **Dart 版**: 未实现，收到 P2P 请求会关闭流
-- **影响**: 无法使用 P2P 直连模式
-- **解决方案**: 需要 Dart KCP 库或通过 FFI 绑定
+- **Go 版**: 通过 `github.com/OpenIoTHub/utils/v2/net/p2p/gateway` 实现 KCP 打洞（FEC 10/3）
+- **Dart 版**: 已实现纯 Dart KCP 协议栈 + FEC 头编解码，Server/Client 流程与 Go 版对齐
+- **限制**: FEC 仅做头部编解码（发送 data shard、跳过 parity shard），未实现 Reed-Solomon 纠删恢复，丢包时依赖 KCP 自身重传
+- **影响**: P2P 直连可用；高丢包率场景下性能略低于 Go 版
 
 ### 5. Docker 容器发现
 
@@ -86,6 +86,7 @@
 - ✅ IPv6 直连（协议顺序与 Go 版一致：先读 msg 再建 yamux）
 - ✅ IPv6 公网地址检测与交换
 - ✅ Ping/Pong
+- ✅ P2P/KCP 打洞（Server/Client，FEC 头兼容）
 - ✅ 连通性检测（TCP/UDP/TLS）
 - ✅ DeleteGatewayJwt（删除 token、断开会话、写回配置）
 - ✅ 自动登录（优先 gRPC API，降级 HTTP API）
