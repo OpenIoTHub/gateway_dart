@@ -1,0 +1,30 @@
+name: gateway_dart
+description: OpenIoTHub Gateway - Dart implementation. A NAT traversal gateway compatible with gateway-go.
+version: 0.1.0
+homepage: https://github.com/OpenIoTHub/gateway-go
+repository: https://github.com/OpenIoTHub/gateway-go
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  yaml: ^3.1.2
+  args: ^2.4.2
+  uuid: ^4.2.1
+  shelf: ^1.4.1
+  shelf_router: ^1.1.4
+  logging: ^1.2.0
+  qr: ^3.0.1
+  image: ^4.1.3
+  web_socket_channel: ^3.0.0
+  multicast_dns: ^0.3.2+4
+  crypto: ^3.0.3
+  grpc: ^4.0.1
+  protobuf: ^3.1.0
+
+dev_dependencies:
+  lints: ^3.0.0
+  test: ^1.24.0
+
+executables:
+  gateway_dart: gateway_dart
