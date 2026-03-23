@@ -306,6 +306,11 @@ class JsonResponse {
   final String msg;
   final String result;
   JsonResponse({required this.code, this.msg = '', this.result = ''});
+  factory JsonResponse.fromMap(Map<String, dynamic> m) => JsonResponse(
+        code: m['Code'] ?? 0,
+        msg: m['Msg']?.toString() ?? '',
+        result: m['Result']?.toString() ?? '',
+      );
   Map<String, dynamic> toMap() =>
       {'Code': code, 'Msg': msg, 'Result': result};
 }
@@ -525,6 +530,8 @@ Object? parseMessage(String typeStr, Map<String, dynamic> data) {
       return Ping.fromMap(data);
     case 'CheckStatusRequest':
       return CheckStatusRequest.fromMap(data);
+    case 'JsonResponse':
+      return JsonResponse.fromMap(data);
     case 'DeleteGatewayJwt':
       return DeleteGatewayJwt.fromMap(data);
     case 'ReqNewP2PCtrlAsServer':
