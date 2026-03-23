@@ -1,8 +1,15 @@
 name: gateway_dart
-description: OpenIoTHub Gateway - Dart implementation. A NAT traversal gateway compatible with gateway-go.
+description: OpenIoTHub Gateway - Dart implementation. A NAT traversal gateway for IoT remote access, compatible with gateway-go.
 version: 0.1.0
-homepage: https://github.com/OpenIoTHub/gateway-go
-repository: https://github.com/OpenIoTHub/gateway-go
+homepage: https://github.com/OpenIoTHub
+repository: https://github.com/OpenIoTHub/gateway-dart
+issue_tracker: https://github.com/OpenIoTHub/gateway-dart/issues
+documentation: https://docs.iothub.cloud
+topics:
+  - iot
+  - gateway
+  - nat-traversal
+  - networking
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
