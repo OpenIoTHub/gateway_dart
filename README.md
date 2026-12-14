@@ -1,61 +1,63 @@
 # gateway_dart
 
-OpenIoTHub 网关的 Dart 实现，与 gateway-go 功能对齐、线协议兼容。
+[简体中文](README.zh-CN.md)
 
-## 功能
+Dart implementation of the OpenIoTHub gateway, feature-aligned with gateway-go and compatible on the wire protocol.
 
-gateway_dart 是一个 NAT 穿透网关，在局域网内持续运行，通过 JWT Token 连接 OpenIoTHub 服务器，接收远程访问请求并将流量转发到本地服务。
+## Features
 
-### 已实现功能
+gateway_dart is a NAT traversal gateway. It runs continuously on the LAN, connects to the OpenIoTHub server with a JWT token, accepts remote access requests, and forwards traffic to local services.
 
-| 功能 | 状态 | 说明 |
+### Implemented features
+
+| Feature | Status | Description |
 |------|------|------|
-| TCP 转发 | ✅ | `net.DialTimeout` 30s |
-| TLS/STCP 转发 | ✅ | `SecureSocket.connect` |
-| UDP 转发 | ✅ | `RawDatagramSocket` |
-| WebSocket 转发 | ✅ | `WebSocket.connect` |
-| WSS 转发 | ✅ | 复用 WS (wss:// 自动 TLS) |
-| SSH 转发 | ⚠️ | TCP 转发模式（无 PTY） |
-| yamux 多路复用 | ✅ | 兼容 go-yamux |
-| msgio 消息协议 | ✅ | 4 字节大端长度前缀 |
-| 子会话 (NewSubSession) | ✅ | yamux over yamux |
-| 服务器会话管理 | ✅ | 20s 心跳，自动重连 |
-| 工作连接 | ✅ | RequestNewWorkConn |
-| 端口扫描 | ✅ | 并发 TCP 扫描 |
-| 系统状态 | ✅ | OS/CPU/内存/网络接口 |
-| mDNS 发现 | ✅ | multicast_dns 库 |
-| mDNS 注册 | ✅ | HTTP + 网关服务 |
-| 组播 UDP | ✅ | RawDatagramSocket |
-| IPv6 直连 | ✅ | 服务端/客户端任务 |
-| IPv6 地址交换 | ✅ | 公网 IPv6 检测 |
-| Ping/Pong | ✅ | 心跳保活 |
-| 连通性检测 | ✅ | TCP/UDP/TLS |
-| HTTP 管理界面 | ✅ | shelf + 二维码 |
-| gRPC 管理服务 | ✅ | 端口 55443 |
-| 自动登录 | ✅ | API 生成 JWT |
-| QR 码生成 | ✅ | 终端 ASCII + BMP |
-| 配置文件 | ✅ | gateway-go.yaml |
-| DeleteGatewayJwt | ✅ | 删除 token 并断开 |
-| CLI 命令 | ✅ | init/test/config/token |
-| 库模式 | ✅ | 可嵌入其他应用 |
+| TCP forwarding | ✅ | `net.DialTimeout` 30s |
+| TLS/STCP forwarding | ✅ | `SecureSocket.connect` |
+| UDP forwarding | ✅ | `RawDatagramSocket` |
+| WebSocket forwarding | ✅ | `WebSocket.connect` |
+| WSS forwarding | ✅ | reuses WS (wss:// turns on TLS automatically) |
+| SSH forwarding | ⚠️ | TCP forwarding mode (no PTY) |
+| yamux multiplexing | ✅ | compatible with go-yamux |
+| msgio message protocol | ✅ | 4-byte big-endian length prefix |
+| sub-session (NewSubSession) | ✅ | yamux over yamux |
+| server session management | ✅ | 20s heartbeat, automatic reconnect |
+| work connection | ✅ | RequestNewWorkConn |
+| port scan | ✅ | concurrent TCP scan |
+| system status | ✅ | OS/CPU/memory/network interfaces |
+| mDNS discovery | ✅ | multicast_dns library |
+| mDNS registration | ✅ | HTTP + gateway service |
+| multicast UDP | ✅ | RawDatagramSocket |
+| IPv6 direct | ✅ | server/client tasks |
+| IPv6 address exchange | ✅ | public IPv6 detection |
+| Ping/Pong | ✅ | heartbeat keepalive |
+| connectivity check | ✅ | TCP/UDP/TLS |
+| HTTP admin UI | ✅ | shelf + QR code |
+| gRPC admin service | ✅ | port 55443 |
+| automatic login | ✅ | API issues a JWT |
+| QR code generation | ✅ | terminal ASCII + BMP |
+| config file | ✅ | gateway-go.yaml |
+| DeleteGatewayJwt | ✅ | delete the token and disconnect |
+| CLI commands | ✅ | init/test/config/token |
+| library mode | ✅ | can be embedded in other apps |
 
-### 受平台限制的功能
+### Features limited by the platform
 
-| 功能 | 状态 | 说明 |
+| Feature | Status | Description |
 |------|------|------|
-| SSH 终端 | ⚠️ | 纯 Dart 无 PTY 支持，降级为 TCP 转发 |
-| 串口连接 | ❌ | 纯 Dart 不支持，需 FFI |
-| TAP/TUN 虚拟网卡 | ❌ | 纯 Dart 不支持，需 FFI |
-| P2P/KCP 打洞 | ✅ | 纯 Dart KCP + FEC 头兼容，无 RS 纠删 |
-| Docker 容器发现 | ❌ | 需要 Docker API 客户端 |
+| SSH terminal | ⚠️ | pure Dart has no PTY support; falls back to TCP forwarding |
+| serial connection | ❌ | pure Dart does not support it; FFI is required |
+| TAP/TUN virtual NIC | ❌ | pure Dart does not support it; FFI is required |
+| P2P/KCP hole punching | ✅ | pure Dart KCP + FEC header compatible, no RS erasure coding |
+| Docker container discovery | ❌ | requires a Docker API client |
 
-## 安装
+## Install
 
-### 前提条件
+### Prerequisites
 
 - Dart SDK >= 3.0.0
 
-### 从源码构建
+### Build from source
 
 ```bash
 cd gateway_dart
@@ -63,58 +65,58 @@ dart pub get
 dart compile exe bin/gateway_dart.dart -o gateway_dart
 ```
 
-### 直接运行
+### Run directly
 
 ```bash
 dart run bin/gateway_dart.dart
 ```
 
-## 使用
+## Usage
 
-### 独立运行
+### Standalone
 
 ```bash
-# 使用 token 登录
+# log in with a token
 ./gateway_dart -t <your-jwt-token>
 
-# 使用配置文件
+# use a config file
 ./gateway_dart -c /path/to/gateway-go.yaml
 
-# 初始化配置文件
+# initialize the config file
 ./gateway_dart init
 
-# 查看版本
+# print the version
 ./gateway_dart -v
 ```
 
-### 作为库集成
+### Use as a library
 
 ```dart
 import 'package:gateway_dart/gateway_dart.dart';
 
 void main() async {
-  // 方式 1：使用 token 登录
+  // Option 1: log in with a token
   await startWithToken('your-jwt-token');
   run();
 
-  // 方式 2：使用配置文件
+  // Option 2: use a config file
   configFilePath = '/path/to/gateway-go.yaml';
   await startWithConfigFile();
   run();
 }
 ```
 
-### 环境变量
+### Environment variables
 
-| 变量 | 说明 |
+| Variable | Description |
 |------|------|
-| `GatewayConfigFilePath` | 配置文件路径 |
-| `GatewayLoginToken` | JWT 登录 Token |
-| `SNAP_USER_DATA` | Snap 应用数据目录 |
+| `GatewayConfigFilePath` | config file path |
+| `GatewayLoginToken` | JWT login token |
+| `SNAP_USER_DATA` | Snap application data directory |
 
-## 配置文件
+## Config file
 
-配置文件格式与 gateway-go 完全兼容：
+The config file format is fully compatible with gateway-go:
 
 ```yaml
 gatewayuuid: "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
@@ -126,14 +128,14 @@ loginwithtokenmap:
   <run-id>: <jwt-token>
 ```
 
-## 服务端口
+## Service ports
 
-| 服务 | 端口 | 说明 |
+| Service | Port | Description |
 |------|------|------|
-| HTTP | 34323 | 管理界面 + 二维码 |
+| HTTP | 34323 | admin UI + QR code |
 | gRPC | 55443 | GatewayLoginManager |
 
-## 架构
+## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -152,7 +154,7 @@ loginwithtokenmap:
        │ Streams          │ HandleStream
        ▼                  ▼
 ┌─────────────────────────────────────────────────────────┐
-│                  HandleStream (消息分发)                  │
+│                  HandleStream (dispatch)                  │
 ├────────┬────────┬────────┬────────┬─────────────────────┤
 │ TCP    │ WS/WSS │ SSH    │ Ping   │ NewService          │
 │ STCP   │        │        │ Pong   │ mDNS/scan/status... │
@@ -160,14 +162,14 @@ loginwithtokenmap:
 └────────┴────────┴────────┴────────┴─────────────────────┘
 ```
 
-## 协议兼容性
+## Protocol compatibility
 
-gateway_dart 与 gateway-go 使用完全相同的线协议：
+gateway_dart and gateway-go use the same wire protocol:
 
-- **消息格式**: msgio（4 字节大端长度 + 载荷），两帧：`[len][type]` + `[len][json_body]`
-- **多路复用**: yamux，与 `libp2p/go-yamux` wire-compatible
-- **配置文件**: `gateway-go.yaml`，各实现共用
+- **Message format**: msgio (4-byte big-endian length + payload), two frames: `[len][type]` + `[len][json_body]`
+- **Multiplexing**: yamux, wire-compatible with `libp2p/go-yamux`
+- **Config file**: `gateway-go.yaml`, shared by each implementation
 
-## 许可证
+## License
 
-与 gateway-go 项目相同。
+Same as the gateway-go project.
